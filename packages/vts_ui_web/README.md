@@ -12,12 +12,21 @@ Canonical React/Web presentation primitives, design tokens, and theme contracts 
 
 ## Installation & Setup
 
-Add `vts_ui_web` as a dependency in your application's `package.json`:
+Install `vts_ui_web` using the official GitHub Release tarball:
+
+```bash
+npm install https://github.com/Ruddra7/vts-design-system/releases/download/v1.0.0/vts_ui_web-1.0.0.tgz
+```
+
+Or declare it directly in your application's `package.json`:
 
 ```json
 {
   "dependencies": {
-    "vts_ui_web": "file:../../packages/vts_ui_web"
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "lucide-react": ">=0.400.0",
+    "vts_ui_web": "https://github.com/Ruddra7/vts-design-system/releases/download/v1.0.0/vts_ui_web-1.0.0.tgz"
   }
 }
 ```

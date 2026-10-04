@@ -8,7 +8,7 @@ on:
 
 jobs:
   validate:
-    name: Web TypeScript & Test
+    name: Web Build, Test & Pack
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -28,7 +28,13 @@ jobs:
         run: npm ci
 
       - name: TypeScript Check
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
-      - name: Test
+      - name: Run unit tests
         run: npm test
+
+      - name: Build library bundle
+        run: npm run build
+
+      - name: Validate package pack
+        run: npm pack --dry-run

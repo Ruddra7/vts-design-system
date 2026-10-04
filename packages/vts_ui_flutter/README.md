@@ -12,14 +12,17 @@ Canonical Flutter presentation primitives, design tokens, and theme contracts ad
 
 ## Installation & Setup
 
-Add `vts_ui_flutter` as a path dependency in your Flutter app's `pubspec.yaml`:
+Add `vts_ui_flutter` as a Git dependency in your Flutter app's `pubspec.yaml`:
 
 ```yaml
 dependencies:
   flutter:
     sdk: flutter
   vts_ui_flutter:
-    path: ../../packages/vts_ui_flutter
+    git:
+      url: https://github.com/Ruddra7/vts-design-system.git
+      path: packages/vts_ui_flutter
+      ref: v1.0.0
 ```
 
 ---
