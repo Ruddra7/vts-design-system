@@ -1,0 +1,287 @@
+# Getting Started with VTS Design System v1
+
+The **VTS Design System** provides canonical, cross-product UI presentation primitives, design tokens, and theme contracts for all applications in the VTS ecosystem (including Finance, Operations, GG, and ViprasPlus).
+
+---
+
+## Architecture Overview
+
+The system is structured as a 3-tier token and component hierarchy:
+
+```text
+Tier 1: Product Theme
+    ├── Primary CTA & interaction brand colors (6 canonical tokens)
+    └── Accessibility contract (WCAG 2.1 AA luminance validation)
+         ↓
+Tier 2: Semantic Action Layer
+    ├── Flutter: VtsActionColors & VtsThemeData
+    └── Web: --vts-color-action-* CSS Custom Properties
+         ↓
+Tier 3: Generic UI Components
+    ├── Buttons, Form Inputs, Cards, Layout Surfaces
+    ├── Decoupled Status Badges (neutral, info, success, warning, danger)
+    └── Decoupled Numeric Display (requires explicit currency & locale)
+```
+
+---
+
+## 1. Flutter Integration (`vts_ui_flutter`)
+
+### Monorepo Dependency Setup
+
+Add the local path dependency to your Flutter application's `pubspec.yaml`:
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  vts_ui_flutter:
+    path: ../../packages/vts_ui_flutter
+```
+
+### Importing Components
+
+Import the canonical top-level barrel in your Dart files:
+
+```dart
+import 'package:vts_ui_flutter/vts_ui_flutter.dart';
+```
+
+### Configuring & Registering a Product Theme
+
+Each product application registers its brand theme at the application root. The theme is validated at initialization to guarantee WCAG 2.1 AA contrast compliance.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:vts_ui_flutter/vts_ui_flutter.dart';
+
+// 1. Define your product's canonical brand theme
+final myProductTheme = VtsProductTheme.create(
+  primary: const Color(0xFF0F766E),   // Product brand primary (teal)
+  onPrimary: const Color(0xFFFFFFFF), // Text on primary (≥ 4.5:1)
+  // Optional overrides (automatically derived if omitted):
+  // primaryHover: Color(...),
+  // primaryActive: Color(...),
+  // primarySoft: Color(...),
+  // onPrimarySoft: Color(...),
+);
+
+// 2. Inject into AppTheme.create() at the root of your MaterialApp
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Operations Hub',
+      theme: AppTheme.create(productTheme: myProductTheme),
+      home: const HomeScreen(),
+    );
+  }
+}
+```
+
+### Using VTS Primitives in Flutter
+
+```dart
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const VtsAppBar(
+        title: 'Operations Dashboard',
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const VtsPageHeader(
+              title: 'Dispatch Overview',
+              subtitle: 'Manage and review active fleet dispatches.',
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Base Card Surface
+            AppSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Text('Route #1042', style: TextStyle(fontWeight: FontWeight.bold)),
+                      StatusBadge(
+                        label: 'Active',
+                        variant: VtsStatusVariant.success,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  const VtsNumericDisplay(
+                    amount: 450.75,
+                    currency: 'USD',
+                    locale: 'en_US',
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  PrimaryButton(
+                    label: 'Assign Driver',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+---
+
+## 2. Web Integration (`vts_ui_web`)
+
+### Monorepo Dependency Setup
+
+Add the local workspace dependency in your Web application's `package.json`:
+
+```json
+{
+  "dependencies": {
+    "vts_ui_web": "file:../../packages/vts_ui_web"
+  }
+}
+```
+
+### Importing Components & Providers
+
+Import from the public package barrel:
+
+```tsx
+import {
+  VtsThemeProvider,
+  createProductTheme,
+  Button,
+  Card,
+  Badge,
+  VtsNumericDisplay,
+} from 'vts_ui_web';
+```
+
+### Configuring & Registering a Product Theme
+
+Wrap your React tree with `<VtsThemeProvider>` at the application entry point:
+
+```tsx
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { VtsThemeProvider, createProductTheme } from 'vts_ui_web';
+import App from './App';
+
+// 1. Create compliant theme tokens
+const opsProductTheme = createProductTheme({
+  primary: '#0F766E',   // Product brand primary
+  onPrimary: '#FFFFFF', // High-contrast text
+});
+
+// 2. Wrap root with VtsThemeProvider
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <VtsThemeProvider theme={opsProductTheme}>
+      <App />
+    </VtsThemeProvider>
+  </React.StrictMode>
+);
+```
+
+### CSS Variables & Theming Behavior
+
+`<VtsThemeProvider>` automatically injects Tier 2 semantic action variables and the canonical Info status firewall into `:root`:
+
+```css
+:root {
+  --vts-color-action-primary: #0F766E;
+  --vts-color-action-primary-hover: #0E665F;
+  --vts-color-action-primary-active: #0C5650;
+  --vts-color-action-primary-soft: #E7F1F0;
+  --vts-color-content-on-primary: #FFFFFF;
+  --vts-color-content-on-primary-soft: #0F766E;
+
+  /* Immutable Status Firewall */
+  --vts-color-status-info: #0284C7;
+  --vts-color-status-info-text: #0369A1;
+  --vts-color-status-info-surface: #F0F9FF;
+  --vts-color-status-info-border: #BAE6FD;
+}
+```
+
+### Using VTS Primitives in Web
+
+```tsx
+import React from 'react';
+import {
+  Button,
+  Card,
+  Badge,
+  VtsNumericDisplay,
+  PageHeader,
+} from 'vts_ui_web';
+
+export function DispatchView() {
+  return (
+    <div className="container">
+      <PageHeader
+        title="Dispatch Overview"
+        subtitle="Manage and review active fleet dispatches."
+        actions={
+          <Button variant="primary" onClick={() => alert('New Route')}>
+            Create Route
+          </Button>
+        }
+      />
+
+      <Card>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3>Route #1042</h3>
+          <Badge variant="success">Completed</Badge>
+        </div>
+
+        <div style={{ marginTop: '1rem' }}>
+          <VtsNumericDisplay
+            amount={1250.00}
+            currency="USD"
+            locale="en-US"
+            size="lg"
+            weight={700}
+          />
+        </div>
+      </Card>
+    </div>
+  );
+}
+```
+
+---
+
+## 3. Neutral Fallback Behavior
+
+If an application is initialized without a product theme (or `theme` is omitted), the system automatically defaults to the **VTS Neutral Fallback**:
+
+```text
+primary:       #0F172A (Deep Slate)
+primaryHover:  #1E293B
+primaryActive: #334155
+primarySoft:   #F1F5F9
+onPrimary:     #FFFFFF
+onPrimarySoft: #0F172A
+```
+
+This guarantees that unbranded tools, administrative consoles, and micro-frontends maintain full WCAG accessibility without runtime crashes.
