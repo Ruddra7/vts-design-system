@@ -1,0 +1,67 @@
+name: Web Release
+
+on:
+  push:
+    tags:
+      - 'v1.0.1'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Build, Validate & Publish Web Package
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/vts_ui_web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@ruddra7'
+          cache: 'npm'
+          cache-dependency-path: packages/vts_ui_web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify package identity
+        run: |
+          node -e '
+            const pkg = require("./package.json");
+            const expectedName = "@ruddra7/vts-ui-web";
+            const expectedVersion = "1.0.1";
+            if (pkg.name !== expectedName) {
+              console.error(`Error: Package name "${pkg.name}" does not match expected "${expectedName}"`);
+              process.exit(1);
+            }
+            if (pkg.version !== expectedVersion) {
+              console.error(`Error: Package version "${pkg.version}" does not match expected "${expectedVersion}"`);
+              process.exit(1);
+            }
+            console.log(`Package identity verified: ${pkg.name}@${pkg.version}`);
+          '
+
+      - name: TypeScript Check
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build library bundle
+        run: npm run build
+
+      - name: Validate package pack
+        run: npm pack --dry-run
+
+      - name: Publish package to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
