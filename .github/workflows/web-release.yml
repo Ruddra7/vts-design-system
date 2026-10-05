@@ -4,6 +4,13 @@ on:
   push:
     tags:
       - 'v1.0.1'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing immutable release tag to publish'
+        required: true
+        type: string
+        default: 'v1.0.1'
 
 permissions:
   contents: read
@@ -17,8 +24,10 @@ jobs:
       run:
         working-directory: packages/vts_ui_web
     steps:
-      - name: Checkout repository
+      - name: Checkout release source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.release_tag || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -28,6 +37,39 @@ jobs:
           scope: '@ruddra7'
           cache: 'npm'
           cache-dependency-path: packages/vts_ui_web/package-lock.json
+
+      - name: Verify immutable release identity
+        env:
+          RESOLVED_TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
+        run: |
+          echo "Resolved release tag: $RESOLVED_TAG"
+          if [ "$RESOLVED_TAG" != "v1.0.1" ]; then
+            echo "Error: Release tag must be exactly v1.0.1, got: $RESOLVED_TAG"
+            exit 1
+          fi
+
+          COMMIT_SHA=$(git rev-parse HEAD)
+          echo "Checked out commit SHA: $COMMIT_SHA"
+          EXPECTED_SHA="533aba50b16ff6af4fac4891a03bb44b4fae02fa"
+          if [ "$COMMIT_SHA" != "$EXPECTED_SHA" ]; then
+            echo "Error: Checked out commit $COMMIT_SHA does not match approved release commit $EXPECTED_SHA"
+            exit 1
+          fi
+
+          node -e '
+            const pkg = require("./package.json");
+            const expectedName = "@ruddra7/vts-ui-web";
+            const expectedVersion = "1.0.1";
+            if (pkg.name !== expectedName) {
+              console.error(`Error: Package name "${pkg.name}" does not match expected "${expectedName}"`);
+              process.exit(1);
+            }
+            if (pkg.version !== expectedVersion) {
+              console.error(`Error: Package version "${pkg.version}" does not match expected "${expectedVersion}"`);
+              process.exit(1);
+            }
+            console.log(`Release identity verified: ${pkg.name}@${pkg.version}`);
+          '
 
       - name: Install dependencies
         run: npm ci
