@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.3] — 2026-11-13
+
+### Fixed
+- **Release CI Workflow Step Sequencing**: Corrected `.github/workflows/web-release.yml` to compile package build artifacts (`npm run build`) before running the test suite (`npm test`), ensuring generated build artifacts (`dist/styles.css`) are available for build-artifact tests on clean CI checkouts.
+- **Automated Stylesheet Test**: Updated version assertion to track 1.0.3 in `tests/stylesheet.test.ts`.
+
+### Changed
+- Bumped version to `1.0.3` in `package.json`.
+
+---
+
 ## [1.0.2] — 2026-11-13
 
 ### Added

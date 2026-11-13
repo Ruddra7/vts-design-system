@@ -3,15 +3,16 @@ name: Web Release
 on:
   push:
     tags:
-      - 'v1.0.2'
+      - 'v1.0.3'
       - 'v1.0.*'
+      - 'v1.*'
   workflow_dispatch:
     inputs:
       release_tag:
         description: 'Existing immutable release tag to publish'
         required: true
         type: string
-        default: 'v1.0.2'
+        default: 'v1.0.3'
 
 permissions:
   contents: read
@@ -68,9 +69,6 @@ jobs:
       - name: TypeScript Check
         run: npm run typecheck
 
-      - name: Run unit tests
-        run: npm test
-
       - name: Build library bundle
         run: npm run build
 
@@ -92,6 +90,9 @@ jobs:
             }
             console.log('All required build artifacts verified:', files.join(', '));
           "
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Validate package pack
         run: npm pack --dry-run

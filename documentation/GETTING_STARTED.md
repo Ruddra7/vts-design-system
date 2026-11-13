@@ -184,7 +184,7 @@ Or declare it directly in your application's `package.json`:
 ```json
 {
   "dependencies": {
-    "@ruddra7/vts-ui-web": "^1.0.2",
+    "@ruddra7/vts-ui-web": "^1.0.3",
     "lucide-react": ">=0.400.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"

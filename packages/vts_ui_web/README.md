@@ -49,7 +49,7 @@ Or declare it directly in your `package.json`:
 ```json
 {
   "dependencies": {
-    "@ruddra7/vts-ui-web": "^1.0.2",
+    "@ruddra7/vts-ui-web": "^1.0.3",
     "lucide-react": ">=0.400.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
@@ -263,10 +263,10 @@ npm pack --dry-run
 
 ### Publishing to GitHub Packages
 Publication is managed by the automated GitHub Actions workflow (`.github/workflows/web-release.yml`):
-1. Create a release tag matching `v1.0.2`:
+1. Create a release tag matching `v1.0.3`:
    ```bash
-   git tag v1.0.2
-   git push origin v1.0.2
+   git tag v1.0.3
+   git push origin v1.0.3
    ```
-2. Or dispatch the workflow manually via GitHub Actions with input `release_tag: v1.0.2`.
+2. Or dispatch the workflow manually via GitHub Actions with input `release_tag: v1.0.3`.
 3. The workflow builds, runs all tests, verifies build artifacts (`dist/styles.css`, `dist/index.js`, `dist/index.d.ts`), and publishes the package to `https://npm.pkg.github.com`.

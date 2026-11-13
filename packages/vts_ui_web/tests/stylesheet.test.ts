@@ -11,7 +11,7 @@ describe('Canonical VTS Stylesheet Suite', () => {
     const pkgPath = path.resolve(pkgRoot, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
 
-    expect(pkg.version).toBe('1.0.2');
+    expect(pkg.version).toBe('1.0.3');
     expect(pkg.exports['./styles.css']).toBe('./dist/styles.css');
     expect(pkg.style).toBe('./dist/styles.css');
     expect(pkg.files).toContain('dist');
