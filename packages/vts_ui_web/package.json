@@ -1,15 +1,22 @@
 {
   "name": "@ruddra7/vts-ui-web",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "main": "./dist/index.js",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "style": "./dist/styles.css",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./styles.css": "./dist/styles.css"
   },
+  "sideEffects": [
+    "**/*.css",
+    "./dist/styles.css"
+  ],
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
@@ -42,11 +49,9 @@
     "vitest": "^5.0.0"
   },
   "description": "Canonical VTS Design System UI primitives and tokens for React/Web.",
-  "module": "./dist/index.js",
   "files": [
     "dist",
     "README.md",
     "CHANGELOG.md"
-  ],
-  "sideEffects": false
+  ]
 }

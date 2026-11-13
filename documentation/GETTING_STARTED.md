@@ -152,14 +152,31 @@ class HomeScreen extends StatelessWidget {
 
 ---
 
-## 2. Web Integration (`vts_ui_web`)
+## 2. Web Integration (`@ruddra7/vts-ui-web`)
 
 ### Package Installation
 
-Install `vts_ui_web` using the official GitHub Release tarball:
+`@ruddra7/vts-ui-web` is published privately via GitHub Packages.
+
+#### 1. Configure Registry & Token Authentication
+
+Create or update `.npmrc` in your consuming application's root directory:
+
+```ini
+@ruddra7:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Set your GitHub Personal Access Token (`read:packages` scope) in your shell environment:
 
 ```bash
-npm install https://github.com/Ruddra7/vts-design-system/releases/download/v1.0.0/vts_ui_web-1.0.0.tgz
+export NODE_AUTH_TOKEN="ghp_yourTokenHere"
+```
+
+#### 2. Install Package
+
+```bash
+npm install @ruddra7/vts-ui-web
 ```
 
 Or declare it directly in your application's `package.json`:
@@ -167,19 +184,27 @@ Or declare it directly in your application's `package.json`:
 ```json
 {
   "dependencies": {
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0",
+    "@ruddra7/vts-ui-web": "^1.0.2",
     "lucide-react": ">=0.400.0",
-    "vts_ui_web": "https://github.com/Ruddra7/vts-design-system/releases/download/v1.0.0/vts_ui_web-1.0.0.tgz"
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   }
 }
 ```
 
-*(For local development or testing, `npm install <path-to>/vts-design-system/packages/vts_ui_web` or a local `.tgz` file may also be used.)*
+### Required Stylesheet Import
+
+`@ruddra7/vts-ui-web` provides its own official, canonical stylesheet covering all primitives, form inputs, status firewall tokens, modals, tables, and states.
+
+Import the stylesheet once at your application's root entry point:
+
+```tsx
+import '@ruddra7/vts-ui-web/styles.css';
+```
 
 ### Importing Components & Providers
 
-Import from the public package barrel:
+Import components and hooks from the package:
 
 ```tsx
 import {
@@ -189,7 +214,7 @@ import {
   Card,
   Badge,
   VtsNumericDisplay,
-} from 'vts_ui_web';
+} from '@ruddra7/vts-ui-web';
 ```
 
 ### Configuring & Registering a Product Theme
@@ -199,7 +224,8 @@ Wrap your React tree with `<VtsThemeProvider>` at the application entry point:
 ```tsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { VtsThemeProvider, createProductTheme } from 'vts_ui_web';
+import '@ruddra7/vts-ui-web/styles.css';
+import { VtsThemeProvider, createProductTheme } from '@ruddra7/vts-ui-web';
 import App from './App';
 
 // 1. Create compliant theme tokens
@@ -249,7 +275,7 @@ import {
   Badge,
   VtsNumericDisplay,
   PageHeader,
-} from 'vts_ui_web';
+} from '@ruddra7/vts-ui-web';
 
 export function DispatchView() {
   return (
